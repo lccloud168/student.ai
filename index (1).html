@@ -1,0 +1,1484 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>學員AI分享牆｜聯成電腦</title>
+<meta name="description" content="聯成電腦學員運用生成式 AI 完成的影像與影片作品。">
+<meta property="og:title" content="學員AI分享牆｜聯成電腦">
+<meta property="og:description" content="聯成電腦學員運用生成式 AI 完成的影像與影片作品。">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#E7E9E6;          /* 淺灰綠　頁面底 */
+  --surface:#FCFBF8;     /* 近白　　卡片與輸入框 */
+  --warm:#F7F6F2;        /* 暖白　　區塊底 */
+  --ink:#262626;         /* 深灰黑　文字 */
+  --muted:#5F6B63;       /* 次要文字 */
+  --line:rgba(38,38,38,.14);
+  --accent:#17694E;      /* 深綠　　重點 */
+  --sage:#A6B8AA;        /* 鼠尾草綠 */
+  --sage-dim:#CBD4CA;    /* 淡鼠尾草 */
+  --sans:"Noto Sans TC",-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang TC","Microsoft JhengHei",sans-serif;
+  --serif:"Noto Serif TC","Songti TC",serif;
+  --pad:clamp(20px,5vw,64px);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:var(--sans);font-size:16px;line-height:1.7;
+  -webkit-font-smoothing:antialiased;
+}
+img{display:block;max-width:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:2px}
+
+/* ---------- header ---------- */
+.masthead{
+  position:sticky;top:0;z-index:40;
+  display:flex;align-items:center;gap:14px;
+  padding:14px var(--pad);
+  background:rgba(231,233,230,.93);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);
+}
+.tools{display:flex;align-items:center;gap:9px;margin-left:6px;flex-shrink:0}
+.seek{position:relative;display:flex;align-items:center}
+.seek input{
+  font:inherit;font-size:14px;color:var(--ink);
+  width:clamp(152px,17vw,220px);
+  padding:8px 32px 8px 33px;
+  border:1px solid var(--line);border-radius:100px;background:var(--surface);
+  transition:border-color .15s,box-shadow .15s;
+}
+.seek input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(23,105,78,.15)}
+.seek input::placeholder{color:#8D978F}
+.seek input::-webkit-search-cancel-button,
+.seek input::-webkit-search-decoration{-webkit-appearance:none;appearance:none}
+.seek .mag{position:absolute;left:13px;font-size:12.5px;color:var(--muted);pointer-events:none}
+.seek .wipe{
+  position:absolute;right:8px;width:21px;height:21px;border:0;border-radius:50%;
+  background:rgba(38,38,38,.12);color:var(--ink);font-size:12px;line-height:1;
+  display:none;place-items:center;padding:0;
+}
+.seek.has .wipe{display:grid}
+.sorter{
+  font:inherit;font-size:14px;color:var(--ink);
+  padding:8px 11px;border:1px solid var(--line);border-radius:100px;
+  background:var(--surface);cursor:pointer;
+}
+.sorter:focus{outline:none;border-color:var(--ink)}
+.found{font-size:13px;color:var(--muted);white-space:nowrap;display:none}
+.filters.searching .found{display:block}
+.found b{color:var(--ink);font-weight:700}
+.mark{
+  display:flex;align-items:baseline;gap:9px;
+  font-weight:700;letter-spacing:.02em;text-decoration:none;color:inherit;
+}
+.mark b{font-size:17px}
+.mark span{font-size:13px;color:var(--muted);font-weight:400}
+.mark i{
+  width:9px;height:9px;background:var(--accent);border-radius:50%;
+  display:inline-block;font-style:normal;transform:translateY(-1px)
+}
+
+/* ---------- hero ---------- */
+.hero{
+  padding:clamp(44px,7vw,84px) var(--pad) clamp(30px,4vw,48px);
+  display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
+  gap:clamp(24px,4vw,56px);align-items:center;
+}
+.hero h1{
+  font-family:var(--serif);font-weight:700;
+  font-size:clamp(38px,6.6vw,74px);line-height:1.14;
+  margin:0 0 20px;letter-spacing:.01em;
+}
+.hero p{margin:0;max-width:34em;color:#3C453E;font-size:clamp(15px,1.6vw,17px)}
+.tally{
+  margin-top:26px;padding-top:18px;border-top:2px solid var(--accent);
+  display:inline-flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;color:var(--muted)
+}
+.tally b{color:var(--ink);font-weight:700}
+
+/* pinned prints */
+.wall{position:relative;height:clamp(220px,30vw,330px)}
+.wall figure{
+  position:absolute;margin:0;width:46%;
+  background:var(--warm);padding:9px 9px 34px;
+  border:1px solid var(--sage-dim);
+  box-shadow:0 14px 28px -18px rgba(0,0,0,.5);
+}
+.wall figure:nth-child(1){left:0;top:8%;transform:rotate(-4.5deg)}
+.wall figure:nth-child(2){left:27%;top:0;transform:rotate(1.5deg);z-index:2}
+.wall figure:nth-child(3){right:0;top:14%;transform:rotate(5deg)}
+.wall .slot{position:relative;width:100%;aspect-ratio:4/3;overflow:hidden;background:#D5DCD6}
+.wall .slot>*{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  opacity:0;transition:opacity 1.3s ease
+}
+.wall .slot>.live{opacity:1}
+.wall figcaption{
+  position:absolute;left:9px;right:9px;bottom:9px;
+  font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  padding-top:6px;transition:opacity .35s ease
+}
+.pin{
+  position:absolute;top:-7px;left:50%;width:12px;height:12px;margin-left:-6px;
+  background:var(--accent);border-radius:50%;
+  box-shadow:0 2px 4px rgba(0,0,0,.35)
+}
+
+/* ---------- filters：留在原位，捲到頂端才黏住 ---------- */
+.filters{
+  position:sticky;top:var(--headH,53px);z-index:30;
+  display:flex;align-items:center;gap:10px;
+  padding:10px var(--pad);
+  background:rgba(231,233,230,.95);
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid transparent;
+  transition:border-color .3s ease,box-shadow .3s ease;
+}
+.filters.stuck{
+  border-bottom-color:var(--line);
+  box-shadow:0 14px 26px -22px rgba(0,0,0,.8);
+}
+.chips{
+  display:flex;align-items:center;gap:8px;flex:1;min-width:0;padding:2px 0;
+  overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);
+  mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);
+}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  flex-shrink:0;white-space:nowrap;
+  background:transparent;border:1px solid var(--line);border-radius:100px;
+  padding:7px 16px;font-size:14px;transition:background .15s,border-color .15s,color .15s;
+}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip small{opacity:.6;margin-left:6px;font-size:12px}
+
+/* ---------- grid ---------- */
+.grid{
+  padding:clamp(22px,3vw,34px) var(--pad) clamp(26px,3.5vw,40px);
+  display:grid;gap:clamp(16px,2.2vw,28px);
+  grid-template-columns:repeat(auto-fill,minmax(268px,1fr));
+  scroll-margin-top:var(--barH,123px);
+}
+.card{
+  background:var(--surface);border:1px solid var(--line);
+  text-align:left;padding:0;overflow:hidden;
+  display:flex;flex-direction:column;
+  opacity:0;translate:0 20px;
+  transition:opacity .6s ease var(--d,0s),
+             translate .74s cubic-bezier(.16,1,.3,1) var(--d,0s),
+             transform .18s ease, box-shadow .18s ease;
+}
+.card.seen{opacity:1;translate:0 0}
+.card.seen:hover,.card.seen:focus-visible{transform:translateY(-3px);box-shadow:0 18px 34px -22px rgba(0,0,0,.55)}
+
+/* ---------- 分頁 ---------- */
+.pager{
+  padding:0 var(--pad) 90px;
+  display:flex;justify-content:center;align-items:center;gap:7px;flex-wrap:wrap;
+}
+.pager:empty{padding-bottom:40px}
+.pager button{
+  min-width:38px;height:38px;padding:0 13px;
+  border:1px solid var(--line);border-radius:100px;background:transparent;
+  font-size:14px;transition:background .15s,border-color .15s,color .15s,opacity .15s;
+}
+.pager button:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.pager button[aria-current="true"]{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700}
+.pager button:disabled{opacity:.28;cursor:default}
+.pager .gap{color:var(--muted);padding:0 3px;font-size:14px}
+.pager .at{font-size:13px;color:var(--muted);margin-left:8px;white-space:nowrap}
+.thumb{position:relative;aspect-ratio:4/3;overflow:hidden;background:#D9DFD9}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.badge{
+  position:absolute;left:10px;top:10px;
+  background:rgba(38,38,38,.82);color:#fff;
+  font-size:11.5px;padding:4px 9px;border-radius:3px;letter-spacing:.03em
+}
+.play{
+  position:absolute;right:10px;bottom:10px;
+  display:flex;align-items:center;gap:5px;
+  background:var(--accent);color:#fff;font-size:12px;padding:5px 11px;border-radius:100px;
+  cursor:pointer;transition:transform .15s ease,box-shadow .15s ease;
+  box-shadow:0 2px 8px -2px rgba(0,0,0,.5)
+}
+.play:hover{transform:scale(1.07);box-shadow:0 4px 12px -2px rgba(0,0,0,.6)}
+.card-body{padding:15px 16px 18px;flex:1;display:flex;flex-direction:column;gap:5px}
+.card-body h3{
+  font-family:var(--serif);font-size:19px;font-weight:600;margin:0;line-height:1.4
+}
+.card-body .who{font-size:13.5px;color:var(--muted)}
+.card-body .who b{color:var(--ink);font-weight:500}
+.card-body .snip{
+  font-size:13.5px;color:var(--muted);margin:4px 0 0;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden
+}
+.empty{
+  grid-column:1/-1;padding:70px 0;text-align:center;color:var(--muted)
+}
+.empty b{display:block;color:var(--ink);font-size:19px;font-family:var(--serif);margin-bottom:8px}
+
+/* placeholder art */
+.ph{
+  width:100%;height:100%;display:grid;place-items:center;text-align:center;
+  padding:16px;font-size:13px;color:rgba(255,255,255,.94);line-height:1.5;
+  font-family:var(--serif);word-break:break-word
+}
+
+/* ---------- detail overlay ---------- */
+.veil{
+  position:fixed;inset:0;z-index:60;background:rgba(24,29,25,.95);
+  display:none;grid-template-columns:minmax(0,1fr) minmax(300px,352px);
+}
+.veil.on{display:grid}
+body.locked{overflow:hidden}
+.stage{
+  position:relative;display:grid;place-items:center;padding:48px 14px 68px;min-width:0;
+}
+.stage .shot{max-width:100%;max-height:100%;object-fit:contain}
+.stage .ph{max-width:520px;aspect-ratio:4/3;height:auto}
+.stage .tube,.stage .shot-video{
+  width:100%;max-width:calc((100vh - 128px) * 16 / 9);
+  aspect-ratio:16/9;background:#000;border:0
+}
+.stage .tube{cursor:pointer}
+.strip button{position:relative}
+.vmark{
+  position:absolute;inset:0;display:grid;place-items:center;
+  background:rgba(24,29,25,.5);color:#fff;font-size:13px
+}
+.nav{
+  position:absolute;top:50%;transform:translateY(-50%);
+  width:46px;height:46px;border-radius:50%;
+  background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.25);color:#fff;
+  display:grid;place-items:center;font-size:20px;line-height:1;
+  transition:background .15s
+}
+.nav:hover{background:rgba(255,255,255,.3)}
+.nav[disabled]{opacity:.22;cursor:default}
+.nav.prev{left:14px}
+.nav.next{right:14px}
+.counter{
+  position:absolute;bottom:24px;left:50%;transform:translateX(-50%);
+  color:rgba(255,255,255,.72);font-size:13px;letter-spacing:.06em
+}
+.strip{
+  position:absolute;bottom:56px;left:50%;transform:translateX(-50%);
+  display:flex;gap:7px
+}
+.strip button{
+  width:44px;height:34px;padding:0;border:1px solid rgba(255,255,255,.25);
+  background:rgba(255,255,255,.08);overflow:hidden;opacity:.5;transition:opacity .15s
+}
+.strip button[aria-current="true"]{opacity:1;border-color:#fff}
+.strip img{width:100%;height:100%;object-fit:cover}
+.strip .ph{font-size:0}
+
+.panel{
+  background:#1C211D;color:#ECEFEA;overflow-y:auto;padding:56px 34px 44px;
+  border-left:1px solid rgba(255,255,255,.1)
+}
+.panel .tag{
+  display:inline-block;font-size:12px;color:#fff;background:var(--accent);
+  padding:3px 10px;border-radius:3px;margin-bottom:14px
+}
+.panel h2{font-family:var(--serif);font-size:27px;line-height:1.35;margin:0 0 6px;font-weight:600}
+.panel .who{color:#9FAAA1;font-size:14px;margin:0 0 22px}
+.panel .who b{color:#fff;font-weight:500}
+.panel .desc{font-size:14.5px;line-height:1.85;color:#C5CEC6;white-space:pre-wrap;margin:0}
+.panel h4{
+  font-size:13px;color:#9FAAA1;font-weight:500;margin:30px 0 10px;
+  padding-top:18px;border-top:1px solid rgba(255,255,255,.12)
+}
+.tube{
+  position:relative;aspect-ratio:16/9;background:#000;overflow:hidden;
+  display:grid;place-items:center;width:100%;border:0;padding:0
+}
+.tube img{width:100%;height:100%;object-fit:cover;opacity:.75}
+.tube iframe{width:100%;height:100%;border:0}
+.tube .btn{
+  position:absolute;display:flex;align-items:center;gap:8px;
+  background:var(--accent);color:#fff;padding:9px 18px;border-radius:100px;font-size:14px
+}
+.solo{
+  position:absolute;top:12px;left:14px;z-index:2;
+  display:flex;align-items:center;gap:7px;
+  background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.25);color:#fff;
+  padding:7px 15px;border-radius:100px;font-size:13px;transition:background .15s
+}
+.solo:hover{background:rgba(255,255,255,.3)}
+.veil.focusmode{grid-template-columns:1fr}
+.veil.focusmode .panel{display:none}
+.veil.focusmode .stage .tube,.veil.focusmode .stage .shot-video{
+  max-width:min(1400px, calc((100vh - 128px) * 16 / 9))
+}
+.shut{
+  position:fixed;top:14px;right:16px;z-index:70;
+  width:42px;height:42px;border-radius:50%;
+  background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.25);color:#fff;
+  font-size:19px;line-height:1;display:none;place-items:center
+}
+.veil.on ~ .shut{display:grid}
+
+/* ---------- footer ---------- */
+footer{
+  padding:34px var(--pad) 60px;border-top:1px solid var(--line);
+  font-size:13.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px 26px
+}
+footer a{color:var(--ink)}
+
+/* ---------- 線上編輯器 ---------- */
+#admin{display:none;scroll-margin-top:calc(var(--barH,123px) + 8px);padding:30px var(--pad) 80px;border-top:2px solid var(--accent);background:#DFE4DD}
+#admin.on{display:block}
+#admin h2{font-family:var(--serif);font-size:24px;margin:0 0 6px;font-weight:700}
+#admin .lead{margin:0 0 20px;color:var(--muted);font-size:14px;max-width:56em}
+#admin code{background:rgba(23,105,78,.1);padding:1px 6px;border-radius:3px;font-size:13px}
+.hide{display:none!important}
+
+/* 連線畫面 */
+.gate{max-width:640px}
+.gate ol{margin:0 0 20px;padding-left:1.3em;color:#434C45;font-size:14px;line-height:2}
+.gate ol b{color:var(--ink)}
+.gate a{color:var(--accent)}
+.gate .pair{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.gate .pair label{flex:1;min-width:150px}
+.warn{
+  background:#FFF4E8;border:1px solid #F0C9A0;border-radius:4px;
+  padding:12px 14px;font-size:13px;line-height:1.75;color:#6B4418;margin:0 0 18px;max-width:56em;
+}
+.warn b{color:#8A4A08}
+
+/* 共用表單元件 */
+.fld{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted)}
+.fld input,.fld textarea,.fld select{
+  font:inherit;font-size:14.5px;color:var(--ink);
+  padding:9px 11px;border:1px solid var(--line);background:var(--surface);border-radius:3px;
+}
+.fld input:focus,.fld textarea:focus,.fld select:focus{outline:none;border-color:var(--ink)}
+.fld textarea{min-height:92px;resize:vertical;line-height:1.75}
+.btn2{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:10px 20px;border-radius:100px;font-size:14px;
+  border:1px solid var(--line);background:var(--surface);color:var(--ink);
+  transition:border-color .15s,background .15s;
+}
+.btn2:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.btn2.solid{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:500}
+.btn2.solid:hover:not(:disabled){background:#0F5339;border-color:#0F5339;color:#fff}
+.btn2.danger{color:#B4290E;border-color:rgba(180,41,14,.3)}
+.btn2.danger:hover:not(:disabled){background:#FDEEEB;border-color:#B4290E}
+.btn2:disabled{opacity:.45;cursor:default}
+
+/* 工作台 */
+.deskbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:16px}
+.deskbar .who{font-size:13px;color:var(--muted);margin-right:auto}
+.deskbar .who b{color:var(--ink)}
+.say{
+  font-size:13.5px;padding:10px 14px;border-radius:4px;margin-bottom:16px;
+  display:none;line-height:1.7;
+}
+.say.on{display:block}
+.say.ok{background:#E3F0E8;color:#14563A;border:1px solid #A9D2BA}
+.say.bad{background:#FDECE8;color:#8A2310;border:1px solid #F2B5A6}
+.say.busy{background:#F2EFE6;color:#5C5338;border:1px solid #DCD3BC}
+
+/* 作品清單 */
+.rows{display:flex;flex-direction:column;gap:7px;max-width:1040px}
+.row{
+  display:flex;align-items:center;gap:12px;
+  background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:9px 12px;
+}
+.row .pic{width:54px;height:42px;flex-shrink:0;overflow:hidden;border-radius:3px;background:#D5DCD6}
+.row .pic img,.row .pic .ph{width:100%;height:100%;object-fit:cover;font-size:0;padding:0}
+.row .txt{flex:1;min-width:0}
+.row .txt b{display:block;font-size:14.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .txt span{font-size:12.5px;color:var(--muted)}
+.row .acts{display:flex;gap:5px;flex-shrink:0}
+.row .acts button{
+  width:32px;height:32px;border-radius:50%;border:1px solid var(--line);
+  background:transparent;font-size:13px;display:grid;place-items:center;
+  transition:border-color .15s,background .15s;
+}
+.row .acts button:hover:not(:disabled){border-color:var(--accent);background:#EDF1EB;color:var(--accent)}
+.row .acts button:disabled{opacity:.25;cursor:default}
+.row .acts .del:hover{border-color:#B4290E;color:#B4290E;background:#FDEEEB}
+
+/* 編輯視窗 */
+.sheet{
+  position:fixed;inset:0;z-index:80;display:none;
+  background:rgba(24,29,25,.62);backdrop-filter:blur(3px);
+  padding:clamp(12px,4vh,48px) 16px;overflow-y:auto;
+}
+.sheet.on{display:block}
+.sheet .card2{
+  background:var(--warm);max-width:860px;margin:0 auto;border-radius:6px;
+  box-shadow:0 30px 70px -30px rgba(0,0,0,.8);overflow:hidden;
+}
+.sheet header{
+  display:flex;align-items:center;gap:12px;
+  padding:16px 22px;background:var(--ink);color:#fff;
+}
+.sheet header h3{margin:0;font-family:var(--serif);font-size:19px;font-weight:700;flex:1}
+.sheet header button{
+  width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.25);
+  background:rgba(255,255,255,.1);color:#fff;font-size:15px;display:grid;place-items:center;
+}
+.sheet header button:hover{background:rgba(255,255,255,.25)}
+.sheet .body{padding:22px}
+.grid2{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.grid2 .wide{grid-column:1/-1}
+.sheet footer{
+  display:flex;gap:9px;align-items:center;flex-wrap:wrap;
+  padding:16px 22px;border-top:1px solid var(--line);background:#DDE2DB;
+}
+.sheet footer .note{font-size:12.5px;color:var(--muted);margin-right:auto}
+
+/* 圖片上傳 */
+.drop{
+  border:2px dashed rgba(38,38,38,.24);border-radius:5px;
+  padding:22px;text-align:center;color:var(--muted);font-size:13.5px;
+  background:var(--surface);cursor:pointer;transition:border-color .2s,background .2s;
+}
+.drop:hover,.drop.hot{border-color:var(--accent);background:#ECF3EE;color:var(--ink)}
+.drop b{display:block;color:var(--ink);font-size:15px;margin-bottom:4px;font-weight:500}
+.shelf{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
+.shelf:empty{display:none}
+.shelf figure{
+  position:relative;margin:0;width:104px;
+  border:1px solid var(--line);border-radius:4px;overflow:hidden;background:var(--surface);
+}
+.shelf img{width:100%;height:78px;object-fit:cover;display:block}
+.shelf figcaption{
+  font-size:10.5px;color:var(--muted);padding:4px 5px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.shelf .x{
+  position:absolute;right:4px;top:4px;width:22px;height:22px;border-radius:50%;
+  border:0;background:rgba(24,29,25,.76);color:#fff;font-size:12px;
+  display:grid;place-items:center;line-height:1;
+}
+.shelf .x:hover{background:#B4290E}
+.shelf .mv{
+  position:absolute;left:4px;top:4px;display:flex;gap:3px;
+}
+.shelf .mv button{
+  width:22px;height:22px;border-radius:50%;border:0;
+  background:rgba(24,29,25,.76);color:#fff;font-size:11px;
+  display:grid;place-items:center;line-height:1;
+}
+.shelf .mv button:hover:not(:disabled){background:var(--ink)}
+.shelf .mv button:disabled{opacity:.3;cursor:default}
+.shelf .first{
+  position:absolute;left:0;bottom:22px;right:0;
+  background:var(--accent);color:#fff;font-size:10px;text-align:center;padding:2px;
+}
+.bar{height:5px;background:var(--sage-dim);border-radius:3px;overflow:hidden;margin-top:12px;display:none}
+.bar.on{display:block}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s ease}
+
+@media (max-width:860px){
+  .row .pic{display:none}
+  .sheet .body{padding:16px}
+  .sheet header,.sheet footer{padding:14px 16px}
+  .deskbar .who{width:100%;margin-right:0;order:-1}
+}
+
+/* ---------- responsive ---------- */
+@media (max-width:860px){
+  .hero{grid-template-columns:1fr}
+  .mark span{display:none}
+  .wall{order:-1;height:250px}
+  .veil.on{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+  .stage{padding:52px 10px 64px;min-height:46vh}
+  .stage .tube,.stage .shot-video{max-width:100%}
+  .panel{padding:24px 20px 36px;border-left:0;border-top:1px solid rgba(255,255,255,.1);max-height:44vh}
+  .strip{display:none}
+  .nav{width:40px;height:40px}
+}
+@media (max-width:640px){
+  /* 手機：標誌列不黏，只讓篩選列黏在最上面，省畫面 */
+  .masthead{position:static;padding:12px var(--pad)}
+  .filters{top:0;flex-wrap:wrap;gap:8px;padding:9px var(--pad)}
+  .tools{width:100%;margin-left:0;order:-1}
+  .chips{width:100%;flex:none}
+  .tools{margin-left:0}
+  .seek{flex:1;min-width:0}
+  .seek input{width:100%}
+  .sorter{flex-shrink:0;padding:8px;font-size:13.5px}
+  .filters.searching .found{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+  .card{opacity:1;translate:none}
+  .wall .slot>*{opacity:0}
+  .wall .slot>.live{opacity:1}
+  .card:hover{transform:none}
+}
+</style>
+</head>
+<body>
+
+<header class="masthead" id="masthead">
+  <a class="mark" href="./"><i></i><b>聯成電腦</b><span>學員AI分享牆</span></a>
+</header>
+
+<section class="hero">
+  <div>
+    <h1>學員AI分享牆</h1>
+    <p>這裡收錄聯成電腦學員運用生成式 AI 完成的影像與影片。點開任一件，可以逐張瀏覽，也可以直接播放影片。</p>
+    <div class="tally" id="tally"></div>
+  </div>
+  <div class="wall" id="wall"></div>
+</section>
+
+<div class="filters" id="filters">
+  <div class="chips" id="chips"></div>
+  <div class="tools">
+    <span class="found" id="found"></span>
+    <div class="seek" id="seek">
+      <span class="mag">🔍</span>
+      <input id="q" type="search" placeholder="搜尋作品、學員、說明⋯" aria-label="搜尋作品" autocomplete="off">
+      <button class="wipe" id="wipe" aria-label="清除搜尋">✕</button>
+    </div>
+    <select class="sorter" id="sorter" aria-label="排序方式">
+      <option value="新">最新優先</option>
+      <option value="舊">最舊優先</option>
+      <option value="學員">依學員姓名</option>
+    </select>
+  </div>
+</div>
+
+<main class="grid" id="grid"></main>
+<nav class="pager" id="pager" aria-label="分頁"></nav>
+
+<section id="admin">
+
+  <!-- 尚未連線 -->
+  <div class="gate" id="gate">
+    <h2>線上編輯</h2>
+    <p class="lead">連上你的 GitHub 之後，就可以直接在這個畫面新增、修改、刪除作品，圖片拖進來就會自動壓縮上傳，不用再改檔案。</p>
+    <ol>
+      <li>到 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub 金鑰申請頁</a>（會要你登入）</li>
+      <li><b>Token name</b> 隨便取，例如 <code>作品牆</code></li>
+      <li><b>Expiration</b> 選一個到期日，例如 1 年</li>
+      <li><b>Repository access</b> 選 <b>Only select repositories</b>，勾你的作品牆倉庫</li>
+      <li><b>Permissions → Repository permissions</b> 裡找到 <b>Contents</b>，改成 <b>Read and write</b></li>
+      <li>按最下面的 <b>Generate token</b>，把那串 <code>github_pat_…</code> 複製下來貼到下面</li>
+    </ol>
+    <p class="warn"><b>關於這把金鑰：</b>它只存在你這台電腦的瀏覽器裡，不會寫進網頁檔案，訪客看不到也拿不到。但它等同於你對這個倉庫的寫入權限，所以不要貼給別人、不要在公用電腦上勾「記住」。真的外流了，回 GitHub 把它刪掉就立刻失效。</p>
+    <div class="pair">
+      <label class="fld">GitHub 帳號<input id="g-owner" autocomplete="off" spellcheck="false"></label>
+      <label class="fld">倉庫名稱<input id="g-repo" autocomplete="off" spellcheck="false"></label>
+      <label class="fld">分支<input id="g-branch" value="main" autocomplete="off" spellcheck="false"></label>
+    </div>
+    <label class="fld" style="margin-bottom:12px">金鑰<input id="g-token" type="password" placeholder="github_pat_…" autocomplete="off" spellcheck="false"></label>
+    <label class="fld" style="flex-direction:row;align-items:center;gap:8px;margin-bottom:16px">
+      <input type="checkbox" id="g-keep" checked style="width:auto;padding:0">
+      <span>記住這把金鑰（下次不用再貼）</span>
+    </label>
+    <button class="btn2 solid" id="g-go">連線</button>
+    <div class="say" id="g-say"></div>
+  </div>
+
+  <!-- 已連線 -->
+  <div class="desk hide" id="desk">
+    <h2>線上編輯</h2>
+    <div class="deskbar">
+      <button class="btn2 solid" id="d-new">＋ 新增作品</button>
+      <button class="btn2" id="d-reload">重新整理</button>
+      <button class="btn2" id="d-backup">下載備份</button>
+      <span class="who" id="d-who"></span>
+      <button class="btn2" id="d-out">登出</button>
+    </div>
+    <div class="say" id="d-say"></div>
+    <div class="rows" id="d-rows"></div>
+  </div>
+</section>
+
+<!-- 編輯視窗 -->
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="編輯作品">
+  <div class="card2">
+    <header>
+      <h3 id="s-title">新增作品</h3>
+      <button id="s-x" aria-label="關閉">✕</button>
+    </header>
+    <div class="body">
+      <div class="grid2">
+        <label class="fld wide">作品名稱<input id="s-name" autocomplete="off"></label>
+        <label class="fld">學員姓名<input id="s-who" autocomplete="off" placeholder="王O明"></label>
+        <label class="fld">課程名稱<input id="s-course" list="courselist" autocomplete="off"><datalist id="courselist"></datalist></label>
+        <label class="fld">年份<input id="s-year" autocomplete="off" placeholder="2026"></label>
+        <label class="fld">建立日期（決定排序）<input id="s-date" type="date"></label>
+        <label class="fld wide">作品說明<textarea id="s-desc" placeholder="使用的工具、提示詞方向、想呈現的效果⋯⋯（可留空）"></textarea></label>
+        <label class="fld wide">YouTube 影片網址，一行一支<textarea id="s-video" style="min-height:62px" placeholder="https://youtu.be/xxxxxxxxxxx&#10;沒有影片就整格留空"></textarea></label>
+        <div class="fld wide">
+          <span>作品圖片（第一張會當封面）</span>
+          <div class="drop" id="s-drop" tabindex="0" role="button">
+            <b>把圖片拖進來，或點這裡選檔</b>
+            可以一次選多張　上傳前會自動縮到 1600px、壓成 JPG
+          </div>
+          <input type="file" id="s-file" accept="image/*" multiple hidden>
+          <div class="shelf" id="s-shelf"></div>
+          <div class="bar" id="s-bar"><i></i></div>
+        </div>
+      </div>
+      <div class="say" id="s-say"></div>
+    </div>
+    <footer>
+      <span class="note">存檔後網站約 1～3 分鐘更新</span>
+      <button class="btn2" id="s-cancel">取消</button>
+      <button class="btn2 solid" id="s-save">儲存</button>
+    </footer>
+  </div>
+</div>
+
+<footer>
+  <span>聯成電腦　學員AI分享牆</span>
+  <span>作品著作權屬於各學員本人</span>
+</footer>
+
+<div class="veil" id="veil" role="dialog" aria-modal="true" aria-label="作品詳細內容">
+  <div class="stage">
+    <button class="solo" id="solo">⤢ 收合文案</button>
+    <div id="shot-slot"></div>
+    <button class="nav prev" id="prev" aria-label="上一張">‹</button>
+    <button class="nav next" id="next" aria-label="下一張">›</button>
+    <div class="strip" id="strip"></div>
+    <div class="counter" id="counter"></div>
+  </div>
+  <aside class="panel" id="panel"></aside>
+</div>
+<button class="shut" id="shut" aria-label="關閉">✕</button>
+
+<script>
+/* 作品資料存在同一個資料夾的 works.json，網頁開啟時載入。
+   要新增或修改作品，在網址後面加上 #edit 用線上編輯器，不必改這個檔案。 */
+let 作品資料 = [];
+
+/* ========================================================================== */
+
+const 色盤 = ["#2F5D4E","#3C5A4A","#4A6B57","#2A4A40","#55705E","#35564A","#466052","#2E5245"];
+const $ = (s,r=document)=>r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function 影片ID(u){
+  if(!u) return "";
+  const m = String(u).match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);
+  return m ? m[1] : (/^[A-Za-z0-9_-]{11}$/.test(u) ? u : "");
+}
+function 底圖(text,seed){
+  const c = 色盤[Math.abs([...String(seed)].reduce((a,ch)=>a+ch.charCodeAt(0),0)) % 色盤.length];
+  return `<div class="ph" style="background:${c}">${esc(text)}</div>`;
+}
+function 縮圖(w,i=0,cls=""){
+  const src = w.圖片 && w.圖片[i];
+  if(!src) return 底圖(w.作品, w.作品);
+  return `<img class="${cls}" src="${esc(src)}" alt="${esc(w.作品)}" loading="lazy"
+    data-ph="${esc(w.作品)}" onerror="圖失敗(this)">`;
+}
+window.圖失敗 = function(img){
+  const t = img.getAttribute("data-ph") || "";
+  img.outerHTML = 底圖(t, t);
+};
+
+function 投影片(w){
+  const s = (w.圖片||[]).filter(Boolean).map(src=>({型:"圖", 值:src}));
+  const vs = Array.isArray(w.影片) ? w.影片 : (w.影片 ? [w.影片] : []);
+  vs.map(影片ID).filter(Boolean).forEach(v=>s.push({型:"影", 值:v}));
+  return s;
+}
+function 有影片(w){ return 投影片(w).some(s=>s.型==="影"); }
+function 封面(w,cls=""){
+  const 首 = (w.圖片||[]).filter(Boolean)[0];
+  if(首) return 縮圖(w,0,cls);
+  const v = 投影片(w).find(s=>s.型==="影");
+  if(v) return `<img class="${cls}" src="https://i.ytimg.com/vi/${v.值}/hqdefault.jpg" alt="${esc(w.作品)}" loading="lazy" data-ph="${esc(w.作品)}" onerror="圖失敗(this)">`;
+  return 底圖(w.作品, w.作品);
+}
+
+/* ---------- 首頁 ---------- */
+let 目前課程 = "全部", 關鍵字 = "", 排序 = "新", 頁 = 1;
+const 每頁 = 24;
+const 慢 = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* 日期優先：有填日期的照日期新→舊排在前面，
+   沒填日期的維持資料檔原本順序（越上面＝越新）排在後面 */
+function 日期值(w){
+  const t = w.日期 ? Date.parse(w.日期) : NaN;
+  return isNaN(t) ? null : t;
+}
+function 篩後(){
+  let L = 作品資料.map((w,i)=>({w,i}));
+  if(目前課程 !== "全部") L = L.filter(o => o.w.課程 === 目前課程);
+  const k = 關鍵字.trim().toLowerCase();
+  if(k){
+    L = L.filter(o => [o.w.作品,o.w.學員,o.w.課程,o.w.說明,o.w.年份]
+      .filter(Boolean).join(" ").toLowerCase().includes(k));
+  }
+  if(排序 === "學員"){
+    L.sort((a,b)=>String(a.w.學員||"").localeCompare(String(b.w.學員||""),"zh-Hant"));
+  }else{
+    L.sort((a,b)=>{
+      const da = 日期值(a.w), db = 日期值(b.w);
+      if(da !== null && db !== null) return db - da;
+      if(da !== null) return -1;
+      if(db !== null) return 1;
+      return a.i - b.i;
+    });
+    if(排序 === "舊") L.reverse();
+  }
+  return L;
+}
+
+let 牆源 = [], 牆指標 = [0,1,2], 牆輪 = 0, 牆計時 = null;
+
+function 換格(k, w){
+  const fig = $("#wall").children[k]; if(!fig) return;
+  const slot = fig.querySelector(".slot"), cap = fig.querySelector("figcaption");
+  const tmp = document.createElement("div");
+  tmp.innerHTML = 封面(w);
+  const el = tmp.firstElementChild; if(!el) return;
+  slot.appendChild(el);
+  requestAnimationFrame(()=>{
+    [...slot.children].forEach(n=>{ if(n!==el) n.classList.remove("live"); });
+    el.classList.add("live");
+    cap.style.opacity = "0";
+    setTimeout(()=>{
+      cap.textContent = `${w.學員||""}　${w.作品||""}`;
+      cap.style.opacity = "";
+    }, 340);
+  });
+  setTimeout(()=>{ [...slot.children].forEach(n=>{ if(n!==el) n.remove(); }); }, 1100);
+}
+
+function 輪播(){
+  clearInterval(牆計時);
+  if(牆源.length <= 3) return;
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  牆計時 = setInterval(()=>{
+    if(document.hidden || 現作品) return;
+    const k = 牆輪++ % 3;
+    let n = (牆指標[k] + 3) % 牆源.length, 保險 = 0;
+    while(牆指標.includes(n) && 保險++ < 牆源.length) n = (n+1) % 牆源.length;
+    牆指標[k] = n;
+    換格(k, 牆源[n]);
+  }, 5200);
+}
+
+function 畫牆(){
+  牆源 = 作品資料.length ? 作品資料
+    : [{作品:"第一件作品",圖片:[],學員:"　"},{作品:"第二件作品",圖片:[],學員:"　"},{作品:"第三件作品",圖片:[],學員:"　"}];
+  牆指標 = [0,1,2].map(i => i % 牆源.length);
+  $("#wall").innerHTML = 牆指標.map(()=>
+    `<figure><span class="pin"></span><div class="slot"></div><figcaption></figcaption></figure>`
+  ).join("");
+  牆指標.forEach((i,k)=> 換格(k, 牆源[i]));
+  輪播();
+}
+
+function 畫統計(){
+  const 課程數 = new Set(作品資料.map(w=>w.課程)).size;
+  const 影片數 = 作品資料.filter(有影片).length;
+  $("#tally").innerHTML =
+    `<span>收錄 <b>${作品資料.length}</b> 件作品</span>
+     <span>涵蓋 <b>${課程數}</b> 個課程</span>
+     <span><b>${影片數}</b> 件附成果影片</span>`;
+}
+function 畫篩選(){
+  const 課程 = ["全部", ...new Set(作品資料.map(w=>w.課程))];
+  $("#chips").innerHTML = 課程.map(c=>{
+    const n = c==="全部" ? 作品資料.length : 作品資料.filter(w=>w.課程===c).length;
+    return `<button class="chip" aria-pressed="${c===目前課程}" data-c="${esc(c)}">${esc(c)}<small>${n}</small></button>`;
+  }).join("");
+}
+function 畫網格(){
+  const 全 = 篩後();
+  const 頁數 = Math.max(1, Math.ceil(全.length / 每頁));
+  頁 = Math.min(Math.max(1, 頁), 頁數);
+  const 本頁 = 全.slice((頁-1)*每頁, 頁*每頁);
+
+  const 搜尋中 = !!關鍵字.trim();
+  $("#filters").classList.toggle("searching", 搜尋中);
+  $("#found").innerHTML = 搜尋中 ? `找到 <b>${全.length}</b> 件` : "";
+
+  if(!全.length){
+    $("#grid").innerHTML = !作品資料.length
+      ? `<div class="empty"><b>還沒有作品</b>在網址後面加上 #edit 打開表單，新增第一件作品。</div>`
+      : 關鍵字.trim()
+        ? `<div class="empty"><b>找不到「${esc(關鍵字.trim())}」</b>換個關鍵字，或按搜尋框右邊的 ✕ 清除。</div>`
+        : `<div class="empty"><b>這個課程還沒有作品</b>換一個課程看看。</div>`;
+    $("#pager").innerHTML = "";
+    return;
+  }
+
+  $("#grid").innerHTML = 本頁.map(({w,i})=>{
+    const 有片 = 有影片(w);
+    return `<button class="card" data-i="${i}">
+      <div class="thumb">
+        ${封面(w)}
+        ${有片?`<span class="play" title="直接播放影片">▶ 影片</span>`:""}
+      </div>
+      <div class="card-body">
+        <h3>${esc(w.作品)}</h3>
+        <div class="who"><b>${esc(w.學員)}</b>　${esc(w.年份||"")}</div>
+        ${w.說明?`<p class="snip">${esc(w.說明)}</p>`:""}
+      </div>
+    </button>`;
+  }).join("");
+
+  畫分頁(頁數, 全.length);
+  掛進場();
+}
+
+function 畫分頁(頁數, 總){
+  if(頁數 <= 1){ $("#pager").innerHTML = ""; return }
+  const 格 = [];
+  const 推 = n => 格.push(`<button data-p="${n}" aria-current="${n===頁}">${n}</button>`);
+  const 省 = () => 格.push(`<span class="gap">⋯</span>`);
+  if(頁數 <= 7){ for(let n=1;n<=頁數;n++) 推(n) }
+  else{
+    推(1);
+    if(頁 > 3) 省();
+    for(let n=Math.max(2,頁-1); n<=Math.min(頁數-1,頁+1); n++) 推(n);
+    if(頁 < 頁數-2) 省();
+    推(頁數);
+  }
+  $("#pager").innerHTML =
+    `<button data-p="${頁-1}" ${頁<=1?"disabled":""} aria-label="上一頁">‹</button>`
+    + 格.join("")
+    + `<button data-p="${頁+1}" ${頁>=頁數?"disabled":""} aria-label="下一頁">›</button>`
+    + `<span class="at">第 ${頁} / ${頁數} 頁　共 ${總} 件</span>`;
+}
+
+/* 捲到才浮現 */
+let 哨兵 = null;
+function 掛進場(){
+  const 卡 = [...document.querySelectorAll(".card")];
+  if(慢 || !("IntersectionObserver" in window)){ 卡.forEach(c=>c.classList.add("seen")); return }
+  哨兵?.disconnect();
+  let 批 = 0, 上次 = 0;
+  哨兵 = new IntersectionObserver((es,ob)=>{
+    const now = performance.now();
+    if(now - 上次 > 380) 批 = 0;
+    es.forEach(e=>{
+      if(!e.isIntersecting) return;
+      e.target.style.setProperty("--d", (Math.min(批++,5)*0.07)+"s");
+      e.target.classList.add("seen");
+      上次 = now;
+      ob.unobserve(e.target);
+    });
+  },{rootMargin:"0px 0px -6% 0px",threshold:.06});
+  卡.forEach(c=>哨兵.observe(c));
+}
+
+/* 篩選列：捲到頂端時黏住並浮現陰影 */
+let 頭高 = 53;
+function 量工具列(){
+  const 黏頭 = matchMedia("(min-width:641px)").matches;
+  頭高 = 黏頭 ? $("#masthead").offsetHeight : 0;
+  const 列高 = $("#filters").offsetHeight;
+  document.documentElement.style.setProperty("--headH", 頭高+"px");
+  document.documentElement.style.setProperty("--barH", (頭高+列高)+"px");
+}
+addEventListener("resize", ()=>{ 量工具列(); 看黏住(); }, {passive:true});
+function 看黏住(){
+  const f = $("#filters");
+  f.classList.toggle("stuck", f.getBoundingClientRect().top <= 頭高 + 1);
+}
+addEventListener("scroll", 看黏住, {passive:true});
+
+$("#filters").addEventListener("click",e=>{
+  const b = e.target.closest(".chip"); if(!b) return;
+  目前課程 = b.dataset.c; 頁 = 1; 畫篩選(); 畫網格();
+  b.scrollIntoView({behavior:"smooth",block:"nearest",inline:"nearest"});
+});
+
+let 搜尋鐘 = null;
+$("#q").addEventListener("input", e=>{
+  $("#seek").classList.toggle("has", !!e.target.value);
+  clearTimeout(搜尋鐘);
+  搜尋鐘 = setTimeout(()=>{ 關鍵字 = e.target.value; 頁 = 1; 畫網格(); }, 170);
+});
+$("#q").addEventListener("keydown", e=>{
+  if(e.key === "Escape" && e.target.value){ e.stopPropagation(); $("#wipe").click(); }
+});
+$("#wipe").onclick = ()=>{
+  $("#q").value = ""; $("#seek").classList.remove("has");
+  關鍵字 = ""; 頁 = 1; 畫網格(); $("#q").focus();
+};
+$("#sorter").onchange = e=>{ 排序 = e.target.value; 頁 = 1; 畫網格(); };
+$("#pager").addEventListener("click", e=>{
+  const b = e.target.closest("button[data-p]"); if(!b || b.disabled) return;
+  頁 = +b.dataset.p; 畫網格();
+  $("#grid").scrollIntoView({behavior:"smooth",block:"start"});
+});
+$("#grid").addEventListener("click",e=>{
+  const c = e.target.closest(".card"); if(!c) return;
+  const i = +c.dataset.i;
+  if(e.target.closest(".play")){
+    const k = 投影片(作品資料[i]).findIndex(s=>s.型==="影");
+    開啟(i, k<0 ? 0 : k);
+  } else {
+    開啟(i);
+  }
+});
+
+/* ---------- 詳細頁 ---------- */
+let 現作品 = null, 現片 = [], 現頁 = 0, 回焦點 = null;
+
+function 開啟(i, 起始=0){
+  現作品 = 作品資料[i];
+  現片 = 投影片(現作品);
+  現頁 = Math.max(0, Math.min(起始, 現片.length-1));
+  回焦點 = document.activeElement;
+  $("#veil").classList.add("on");
+  document.body.classList.add("locked");
+  畫面板(); 畫舞台();
+  $("#shut").focus();
+}
+function 關閉(){
+  $("#veil").classList.remove("on");
+  document.body.classList.remove("locked");
+  $("#shot-slot").innerHTML = "";
+  現作品 = null; 現片 = [];
+  if(回焦點) 回焦點.focus();
+}
+function 畫舞台(){
+  const w = 現作品, n = 現片.length, s = 現片[現頁];
+  $("#shot-slot").innerHTML = !s ? 底圖(w.作品, w.作品)
+    : s.型==="圖"
+      ? 縮圖(w, 現頁, "shot")
+      : `<button class="tube" data-v="${s.值}">
+           <img src="https://i.ytimg.com/vi/${s.值}/hqdefault.jpg" alt="">
+           <span class="btn">▶ 播放影片</span>
+         </button>`;
+  const 多 = n > 1;
+  $("#prev").disabled = 現頁<=0;
+  $("#next").disabled = 現頁>=n-1;
+  $("#prev").style.visibility = 多?"visible":"hidden";
+  $("#next").style.visibility = 多?"visible":"hidden";
+  $("#counter").textContent = 多 ? `${現頁+1} / ${n}` : "";
+  $("#strip").innerHTML = 多 ? 現片.map((t,k)=>{
+    const 內 = t.型==="圖"
+      ? 縮圖(w,k)
+      : `<img src="https://i.ytimg.com/vi/${t.值}/hqdefault.jpg" alt="">`;
+    return `<button data-k="${k}" aria-current="${k===現頁}" aria-label="第 ${k+1} 項">
+      ${內}${t.型==="影"?'<span class="vmark">▶</span>':''}</button>`;
+  }).join("") : "";
+}
+function 畫面板(){
+  const w = 現作品;
+  $("#panel").innerHTML = `
+    <span class="tag">${esc(w.課程)}</span>
+    <h2>${esc(w.作品)}</h2>
+    <p class="who"><b>${esc(w.學員)}</b>　${esc(w.年份||"")}</p>
+    ${w.說明?`<p class="desc">${esc(w.說明)}</p>`:""}`;
+}
+function 翻(d){
+  const t = 現頁 + d;
+  if(t<0 || t>=現片.length) return;
+  現頁 = t; 畫舞台();
+}
+
+$("#solo").onclick = ()=>{
+  const on = $("#veil").classList.toggle("focusmode");
+  $("#solo").textContent = on ? "⤡ 展開文案" : "⤢ 收合文案";
+};
+$("#prev").onclick = ()=>翻(-1);
+$("#next").onclick = ()=>翻(1);
+$("#shut").onclick = 關閉;
+$("#strip").addEventListener("click",e=>{
+  const b = e.target.closest("button"); if(!b) return;
+  現頁 = +b.dataset.k; 畫舞台();
+});
+$("#shot-slot").addEventListener("click",e=>{
+  const t = e.target.closest(".tube"); if(!t) return;
+  t.outerHTML = `<iframe class="shot-video" src="https://www.youtube.com/embed/${t.dataset.v}?autoplay=1&rel=0"
+    allow="accelerometer;autoplay;clipboard-write;encrypted-media;picture-in-picture" allowfullscreen></iframe>`;
+});
+$("#veil").addEventListener("click",e=>{ if(e.target.id==="veil") 關閉(); });
+document.addEventListener("keydown",e=>{
+  if(!現作品) return;
+  if(e.key==="Escape") 關閉();
+  if(e.key==="ArrowLeft") 翻(-1);
+  if(e.key==="ArrowRight") 翻(1);
+});
+let x0=null;
+$(".stage").addEventListener("touchstart",e=>{x0=e.touches[0].clientX},{passive:true});
+$(".stage").addEventListener("touchend",e=>{
+  if(x0===null) return;
+  const dx = e.changedTouches[0].clientX - x0;
+  if(Math.abs(dx)>44) 翻(dx<0?1:-1);
+  x0=null;
+},{passive:true});
+
+/* ══════════════════════════════════════════════════════════
+   線上編輯器　—　直接寫回 GitHub
+   ══════════════════════════════════════════════════════════ */
+
+const 庫 = { owner:"", repo:"", branch:"main", token:"" };
+const 存格 = "作品牆設定";
+let 遠端 = [], 沒資料檔 = false, 編號 = -1, 架 = [];
+
+/* ---- 基本工具 ---- */
+function 說(位, 字, 類="busy"){
+  const el = $(位);
+  el.className = "say on " + 類;
+  el.innerHTML = 字;
+}
+function 閉嘴(位){ $(位).className = "say" }
+
+function 文轉b64(s){
+  const b = new TextEncoder().encode(s);
+  let out = "", step = 0x8000;
+  for(let i=0;i<b.length;i+=step) out += String.fromCharCode.apply(null, b.subarray(i,i+step));
+  return btoa(out);
+}
+function b64轉文(s){
+  const bin = atob(String(s).replace(/\s/g,""));
+  const b = new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) b[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(b);
+}
+function blob轉b64(blob){
+  return new Promise((ok,bad)=>{
+    const fr = new FileReader();
+    fr.onload = ()=>ok(String(fr.result).split(",")[1]);
+    fr.onerror = bad;
+    fr.readAsDataURL(blob);
+  });
+}
+
+async function 叫(路, opts={}){
+  const url = `https://api.github.com/repos/${庫.owner}/${庫.repo}` + (路 ? "/"+路 : "");
+  return fetch(url, {
+    cache:"no-store",
+    ...opts,
+    headers:{
+      "Authorization":"Bearer "+庫.token,
+      "Accept":"application/vnd.github+json",
+      "X-GitHub-Api-Version":"2022-11-28",
+      ...(opts.headers||{})
+    }
+  });
+}
+async function 怎麼了(r){
+  let m = "";
+  try{ m = (await r.json()).message || "" }catch(e){}
+  if(r.status===401) return "金鑰無效或已過期，請回 GitHub 重新產生一把。";
+  if(r.status===403) return "金鑰權限不足。請確認它對這個倉庫有 <b>Contents：Read and write</b>。";
+  if(r.status===404) return "找不到倉庫。請確認帳號和倉庫名稱拼對了（大小寫要一樣），而且金鑰有勾到這個倉庫。";
+  if(r.status===409) return "資料在你編輯的時候被改過了，請按「重新整理」再試一次。";
+  if(r.status===422) return "內容被拒絕：" + m;
+  return `出錯了（${r.status}）${m}`;
+}
+
+/* ---- 讀寫 ---- */
+async function 讀遠端(){
+  const r = await 叫(`contents/works.json?ref=${庫.branch}&t=${Date.now()}`);
+  if(r.status===404) return { 資料:[], 無檔:true };
+  if(!r.ok) throw new Error(await 怎麼了(r));
+  const j = await r.json();
+  let d = [];
+  try{ d = JSON.parse(b64轉文(j.content)) }catch(e){ throw new Error("works.json 內容壞掉了，沒辦法讀。") }
+  return { 資料: Array.isArray(d) ? d : [] };
+}
+/* 不管幾張圖，全部打包成「一次提交」。
+   逐檔提交會讓 GitHub Pages 重建很多次，每小時有十次上限。 */
+async function 送出(檔案們, 訊息, 回報){
+  const 樹 = [];
+  for(let i=0;i<檔案們.length;i++){
+    const f = 檔案們[i];
+    回報?.(i, 檔案們.length);
+    const r = await 叫("git/blobs", { method:"POST", body:JSON.stringify(
+      f.文字 != null ? { content:f.文字, encoding:"utf-8" }
+                     : { content:f.b64,  encoding:"base64" }
+    )});
+    if(!r.ok) throw new Error(await 怎麼了(r));
+    樹.push({ path:f.路徑, mode:"100644", type:"blob", sha:(await r.json()).sha });
+  }
+  回報?.(檔案們.length, 檔案們.length);
+
+  const rr = await 叫(`git/ref/heads/${庫.branch}`);
+  if(rr.status===409) throw new Error("這個倉庫還是空的，請先上傳 index.html 再回來用編輯器。");
+  if(!rr.ok) throw new Error(await 怎麼了(rr));
+  const 父 = (await rr.json()).object.sha;
+
+  const cr = await 叫(`git/commits/${父}`);
+  if(!cr.ok) throw new Error(await 怎麼了(cr));
+  const 基樹 = (await cr.json()).tree.sha;
+
+  const tr = await 叫("git/trees", { method:"POST", body:JSON.stringify({ base_tree:基樹, tree:樹 }) });
+  if(!tr.ok) throw new Error(await 怎麼了(tr));
+
+  const cm = await 叫("git/commits", { method:"POST", body:JSON.stringify({
+    message:訊息, tree:(await tr.json()).sha, parents:[父]
+  })});
+  if(!cm.ok) throw new Error(await 怎麼了(cm));
+
+  const ur = await 叫(`git/refs/heads/${庫.branch}`, { method:"PATCH",
+    body:JSON.stringify({ sha:(await cm.json()).sha }) });
+  if(!ur.ok){
+    if(ur.status===422) throw new Error("倉庫在你編輯的時候被改過了，請按「重新整理」再試一次。");
+    throw new Error(await 怎麼了(ur));
+  }
+}
+function 資料檔(資料){
+  return { 路徑:"works.json", 文字: JSON.stringify(資料, null, 1) };
+}
+
+/* ---- 壓圖 ---- */
+async function 壓圖(file, 最長=1600, 品質=0.82){
+  if(!/^image\//.test(file.type)) throw new Error(`「${file.name}」不是圖片檔`);
+  let bmp;
+  try{ bmp = await createImageBitmap(file) }
+  catch(e){ throw new Error(`「${file.name}」讀不開，可能是 HEIC 格式，請先轉成 JPG`) }
+  const s = Math.min(1, 最長 / Math.max(bmp.width, bmp.height));
+  const w = Math.max(1, Math.round(bmp.width*s)), h = Math.max(1, Math.round(bmp.height*s));
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  c.getContext("2d").drawImage(bmp, 0, 0, w, h);
+  bmp.close?.();
+  const blob = await new Promise(r=>c.toBlob(r, "image/jpeg", 品質));
+  if(!blob) throw new Error(`「${file.name}」壓縮失敗`);
+  return blob;
+}
+function 新圖名(){
+  const d = new Date(), p = n=>String(n).padStart(2,"0");
+  return `images/${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-`
+       + Math.random().toString(36).slice(2,8) + ".jpg";
+}
+
+/* ---- 連線 ---- */
+function 猜倉庫(){
+  const h = location.hostname, seg = location.pathname.split("/").filter(Boolean);
+  if(/\.github\.io$/i.test(h)){
+    庫.owner = h.replace(/\.github\.io$/i,"");
+    庫.repo = seg[0] || h;
+  }
+}
+function 記起來(){
+  try{
+    const s = JSON.parse(localStorage.getItem(存格) || "null");
+    if(s){ Object.assign(庫, s) }
+  }catch(e){}
+}
+function 收好(記){
+  try{
+    if(記) localStorage.setItem(存格, JSON.stringify(庫));
+    else localStorage.removeItem(存格);
+  }catch(e){}
+}
+
+async function 連線(){
+  庫.owner = $("#g-owner").value.trim();
+  庫.repo = $("#g-repo").value.trim();
+  庫.branch = $("#g-branch").value.trim() || "main";
+  庫.token = $("#g-token").value.trim();
+  if(!庫.owner || !庫.repo || !庫.token){ 說("#g-say","三個欄位都要填喔。","bad"); return }
+  說("#g-say","連線中⋯");
+  $("#g-go").disabled = true;
+  try{
+    const r = await 叫("");
+    if(!r.ok) throw new Error(await 怎麼了(r));
+    const info = await r.json();
+    if(info.permissions && !info.permissions.push)
+      throw new Error("這把金鑰只能讀不能寫。請回去把 <b>Contents</b> 改成 <b>Read and write</b>。");
+    收好($("#g-keep").checked);
+    閉嘴("#g-say");
+    $("#gate").classList.add("hide");
+    $("#desk").classList.remove("hide");
+    $("#d-who").innerHTML = `已連上 <b>${esc(庫.owner)}/${庫.repo}</b>`;
+    await 重抓();
+  }catch(e){
+    說("#g-say", e.message, "bad");
+  }finally{
+    $("#g-go").disabled = false;
+  }
+}
+
+async function 重抓(){
+  說("#d-say","讀取中⋯");
+  try{
+    const { 資料, 無檔 } = await 讀遠端();
+    遠端 = 資料; 沒資料檔 = !!無檔;
+    作品資料 = 遠端;
+    重畫前台();
+    畫清單();
+    說("#d-say", `目前有 <b>${遠端.length}</b> 件作品。` + (沒資料檔 ? "（還沒有 works.json，第一次儲存時會自動建立）" : ""), "ok");
+  }catch(e){
+    說("#d-say", e.message, "bad");
+  }
+}
+function 重畫前台(){
+  頁 = 1;
+  畫牆(); 畫統計(); 畫篩選(); 畫網格(); 量工具列(); 看黏住();
+  const 課 = [...new Set(遠端.map(w=>w.課程).filter(Boolean))];
+  $("#courselist").innerHTML = 課.map(c=>`<option value="${esc(c)}">`).join("");
+}
+
+/* ---- 清單 ---- */
+function 畫清單(){
+  if(!遠端.length){
+    $("#d-rows").innerHTML = `<p style="color:var(--muted);font-size:14px">還沒有作品，按上面的「＋ 新增作品」開始。</p>`;
+    return;
+  }
+  $("#d-rows").innerHTML = 遠端.map((w,i)=>`
+    <div class="row">
+      <div class="pic">${封面(w)}</div>
+      <div class="txt">
+        <b>${esc(w.作品||"未命名")}</b>
+        <span>${esc(w.學員||"")}　${esc(w.課程||"")}　${(w.圖片||[]).length} 圖${(w.影片||[]).length?` · ${(w.影片||[]).length} 片`:""}</span>
+      </div>
+      <div class="acts">
+        <button class="up" data-i="${i}" ${i===0?"disabled":""} title="上移">↑</button>
+        <button class="dn" data-i="${i}" ${i===遠端.length-1?"disabled":""} title="下移">↓</button>
+        <button class="ed" data-i="${i}" title="編輯">✎</button>
+        <button class="del" data-i="${i}" title="刪除">🗑</button>
+      </div>
+    </div>`).join("");
+}
+
+$("#d-rows").addEventListener("click", async e=>{
+  const b = e.target.closest("button[data-i]"); if(!b) return;
+  const i = +b.dataset.i;
+  if(b.classList.contains("ed")) return 開表(i);
+  if(b.classList.contains("del")){
+    if(!confirm(`確定要刪除「${遠端[i].作品}」嗎？\n\n圖片檔會留在倉庫裡，只是不再顯示。`)) return;
+    const 名 = 遠端[i].作品;
+    const 備 = 遠端.slice();
+    遠端.splice(i,1);
+    await 收尾(`刪除作品：${名}`, `已刪除「${esc(名)}」`, ()=>{ 遠端 = 備 });
+    return;
+  }
+  const j = b.classList.contains("up") ? i-1 : i+1;
+  if(j<0 || j>=遠端.length) return;
+  [遠端[i], 遠端[j]] = [遠端[j], 遠端[i]];
+  await 收尾("調整作品順序", "順序已更新", ()=>{ [遠端[i],遠端[j]] = [遠端[j],遠端[i]] });
+});
+
+async function 收尾(訊息, 好話, 還原){
+  畫清單();
+  說("#d-say","儲存中⋯");
+  try{
+    await 送出([資料檔(遠端)], 訊息);
+    作品資料 = 遠端; 重畫前台(); 畫清單();
+    說("#d-say", 好話 + "。網站約 1～3 分鐘後更新。", "ok");
+  }catch(e){
+    還原?.(); 畫清單();
+    說("#d-say", e.message, "bad");
+  }
+}
+
+/* ---- 編輯視窗 ---- */
+function 開表(i){
+  編號 = i;
+  const w = i>=0 ? 遠端[i] : null;
+  $("#s-title").textContent = w ? "編輯作品" : "新增作品";
+  $("#s-name").value = w?.作品 || "";
+  $("#s-who").value = w?.學員 || "";
+  $("#s-course").value = w?.課程 || "";
+  $("#s-year").value = w?.年份 || String(new Date().getFullYear());
+  $("#s-date").value = w?.日期 || new Date().toLocaleDateString("sv-SE");
+  $("#s-desc").value = w?.說明 || "";
+  $("#s-video").value = (Array.isArray(w?.影片) ? w.影片 : (w?.影片 ? [w.影片] : []))
+    .map(v=>v.length===11 ? "https://youtu.be/"+v : v).join("\n");
+  架 = (w?.圖片 || []).filter(Boolean).map(p=>({舊:p}));
+  畫架();
+  閉嘴("#s-say");
+  $("#s-bar").classList.remove("on");
+  $("#sheet").classList.add("on");
+  document.body.classList.add("locked");
+  $("#s-name").focus();
+}
+function 關表(){
+  架.forEach(a=>{ if(a.url) URL.revokeObjectURL(a.url) });
+  架 = [];
+  $("#sheet").classList.remove("on");
+  document.body.classList.remove("locked");
+}
+function 畫架(){
+  $("#s-shelf").innerHTML = 架.map((a,k)=>`
+    <figure>
+      <img src="${a.舊 ? esc(a.舊) : a.url}" alt="">
+      ${k===0?'<span class="first">封面</span>':''}
+      <div class="mv">
+        <button data-mv="${k}" data-d="-1" ${k===0?"disabled":""} title="往前">‹</button>
+        <button data-mv="${k}" data-d="1" ${k===架.length-1?"disabled":""} title="往後">›</button>
+      </div>
+      <button class="x" data-rm="${k}" title="移除">✕</button>
+      <figcaption>${esc(a.舊 ? a.舊.split("/").pop() : a.檔.name)}</figcaption>
+    </figure>`).join("");
+}
+$("#s-shelf").addEventListener("click", e=>{
+  const rm = e.target.closest("[data-rm]");
+  if(rm){
+    const k = +rm.dataset.rm;
+    if(架[k].url) URL.revokeObjectURL(架[k].url);
+    架.splice(k,1); 畫架(); return;
+  }
+  const mv = e.target.closest("[data-mv]");
+  if(mv){
+    const k = +mv.dataset.mv, j = k + (+mv.dataset.d);
+    if(j<0 || j>=架.length) return;
+    [架[k],架[j]] = [架[j],架[k]]; 畫架();
+  }
+});
+
+function 收圖(files){
+  const bad = [];
+  [...files].forEach(f=>{
+    if(!/^image\//.test(f.type)){ bad.push(f.name); return }
+    架.push({ 檔:f, url:URL.createObjectURL(f) });
+  });
+  畫架();
+  if(bad.length) 說("#s-say", `這些不是圖片檔，已略過：${esc(bad.join("、"))}`, "bad");
+  else 閉嘴("#s-say");
+}
+$("#s-drop").onclick = ()=>$("#s-file").click();
+$("#s-drop").onkeydown = e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); $("#s-file").click() } };
+$("#s-file").onchange = e=>{ 收圖(e.target.files); e.target.value="" };
+["dragenter","dragover"].forEach(t=>$("#s-drop").addEventListener(t, e=>{
+  e.preventDefault(); $("#s-drop").classList.add("hot");
+}));
+["dragleave","drop"].forEach(t=>$("#s-drop").addEventListener(t, e=>{
+  e.preventDefault(); $("#s-drop").classList.remove("hot");
+}));
+$("#s-drop").addEventListener("drop", e=>{ if(e.dataTransfer?.files?.length) 收圖(e.dataTransfer.files) });
+
+$("#s-x").onclick = 關表;
+$("#s-cancel").onclick = 關表;
+$("#sheet").addEventListener("click", e=>{ if(e.target.id==="sheet") 關表() });
+
+$("#s-save").onclick = async ()=>{
+  const 名 = $("#s-name").value.trim();
+  if(!名){ 說("#s-say","作品名稱要填。","bad"); $("#s-name").focus(); return }
+
+  const 鈕 = [$("#s-save"),$("#s-cancel"),$("#s-x")];
+  鈕.forEach(b=>b.disabled = true);
+  const 新圖 = 架.filter(a=>a.檔);
+  const bar = $("#s-bar"), fill = bar.querySelector("i");
+
+  try{
+    const 包 = [], 路徑 = [];
+    if(新圖.length){ bar.classList.add("on") }
+    let 壓好 = 0;
+    for(const a of 架){
+      if(a.舊){ 路徑.push(a.舊); continue }
+      說("#s-say", `處理圖片 ${壓好+1} / ${新圖.length}⋯`);
+      const blob = await 壓圖(a.檔);
+      const 名 = 新圖名();
+      包.push({ 路徑:名, b64: await blob轉b64(blob) });
+      路徑.push(名);
+      壓好++;
+      fill.style.width = Math.round(壓好/新圖.length*60) + "%";
+    }
+
+    const 筆 = {
+      作品: 名,
+      學員: $("#s-who").value.trim(),
+      課程: $("#s-course").value.trim() || "其他",
+      年份: $("#s-year").value.trim(),
+      日期: $("#s-date").value.trim(),
+      說明: $("#s-desc").value.trim(),
+      影片: $("#s-video").value.split("\n").map(s=>影片ID(s.trim())).filter(Boolean),
+      圖片: 路徑
+    };
+    const 備份 = 遠端.slice();
+    if(編號 >= 0) 遠端[編號] = 筆; else 遠端.unshift(筆);
+    包.push(資料檔(遠端));
+
+    bar.classList.add("on");
+    try{
+      await 送出(包, (編號>=0 ? "更新作品：" : "新增作品：") + 名, (i,n)=>{
+        說("#s-say", `上傳中 ${i} / ${n}⋯`);
+        fill.style.width = (60 + Math.round(i/n*40)) + "%";
+      });
+    }catch(err){ 遠端 = 備份; throw err }
+
+    作品資料 = 遠端; 重畫前台(); 畫清單();
+    關表();
+    說("#d-say", `已${編號>=0?"更新":"新增"}「${esc(名)}」。網站約 1～3 分鐘後更新。`, "ok");
+    $("#admin").scrollIntoView({behavior:"smooth",block:"start"});
+  }catch(e){
+    說("#s-say", e.message, "bad");
+  }finally{
+    鈕.forEach(b=>b.disabled = false);
+    bar.classList.remove("on");
+    fill.style.width = "0";
+  }
+};
+
+/* ---- 工作台按鈕 ---- */
+$("#d-new").onclick = ()=>開表(-1);
+$("#d-reload").onclick = 重抓;
+$("#d-backup").onclick = ()=>{
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(遠端,null,1)],{type:"application/json"}));
+  a.download = `works-${new Date().toLocaleDateString("sv-SE")}.json`;
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+};
+$("#d-out").onclick = ()=>{
+  if(!confirm("要登出嗎？記住的金鑰會被清掉。")) return;
+  收好(false);
+  庫.token = "";
+  $("#g-token").value = "";
+  $("#desk").classList.add("hide");
+  $("#gate").classList.remove("hide");
+  閉嘴("#d-say");
+};
+$("#g-go").onclick = 連線;
+$("#g-token").addEventListener("keydown", e=>{ if(e.key==="Enter") 連線() });
+
+document.addEventListener("keydown", e=>{
+  if(e.key==="Escape" && $("#sheet").classList.contains("on")){ e.stopPropagation(); 關表() }
+}, true);
+
+/* ---- 進入編輯模式 ---- */
+function 檢查編輯模式(){
+  const 開 = location.hash === "#edit";
+  $("#admin").classList.toggle("on", 開);
+  if(開 && !$("#g-owner").value){
+    猜倉庫(); 記起來();
+    $("#g-owner").value = 庫.owner;
+    $("#g-repo").value = 庫.repo;
+    $("#g-branch").value = 庫.branch || "main";
+    if(庫.token){ $("#g-token").value = 庫.token; 連線() }
+  }
+  if(開) setTimeout(()=>$("#admin").scrollIntoView({behavior:"smooth",block:"start"}), 120);
+}
+addEventListener("hashchange", 檢查編輯模式);
+檢查編輯模式();
+
+/* ---------- 啟動 ---------- */
+async function 開張(){
+  try{
+    const r = await fetch("works.json?t=" + Date.now(), {cache:"no-store"});
+    if(!r.ok) throw new Error("HTTP " + r.status);
+    const d = await r.json();
+    作品資料 = Array.isArray(d) ? d : [];
+  }catch(err){
+    作品資料 = [];
+  }
+  畫牆(); 畫統計(); 畫篩選(); 畫網格(); 量工具列(); 看黏住();
+  if(!作品資料.length){
+    $("#grid").innerHTML = `<div class="empty"><b>讀不到作品資料</b>
+      請確認 works.json 跟 index.html 放在同一個資料夾，而且已經上傳。</div>`;
+    $("#pager").innerHTML = "";
+  }
+  $("#courselist").innerHTML =
+    [...new Set(作品資料.map(w=>w.課程).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join("");
+}
+開張();
+</script>
+</body>
+</html>
